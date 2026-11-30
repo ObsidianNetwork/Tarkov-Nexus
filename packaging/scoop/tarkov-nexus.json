@@ -1,0 +1,32 @@
+{
+  "version": "3.4.1",
+  "description": "Free, open-source live map tracker for Escape from Tarkov synced to tarkov.dev.",
+  "homepage": "https://tarkov.nexus",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/ObsidianNetwork/Tarkov-Nexus/releases/download/v3.4.1/TarkovNexus-v3.4.1-Windows-x64.zip",
+      "hash": "375f36ed1eed88755a08642d4168d238bcd77d12ee518eb8f0115ffd89cf8f95"
+    }
+  },
+  "bin": "TarkovNexus.exe",
+  "shortcuts": [
+    [
+      "TarkovNexus.exe",
+      "Tarkov Nexus"
+    ]
+  ],
+  "checkver": {
+    "github": "https://github.com/ObsidianNetwork/Tarkov-Nexus"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/ObsidianNetwork/Tarkov-Nexus/releases/download/v$version/TarkovNexus-v$version-Windows-x64.zip",
+        "hash": {
+          "url": "$url.sha256"
+        }
+      }
+    }
+  }
+}
