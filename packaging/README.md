@@ -14,7 +14,7 @@ When ready to submit to `microsoft/winget-pkgs`:
 
 1. Fork `microsoft/winget-pkgs` and create a branch (for example `ObsidianNetwork.TarkovNexus-3.4.1`).
 2. Copy `manifests/o/ObsidianNetwork/TarkovNexus/3.4.1/` into the fork's `manifests/o/ObsidianNetwork/TarkovNexus/3.4.1/` directory.
-3. Open a pull request against `microsoft/winget-pkgs` (or automate future releases with `vedantmgoyal9/winget-releaser` in GitHub Actions).
+3. Open a pull request against `microsoft/winget-pkgs` (or activate the included `.github/workflows/winget-release.yml` workflow by adding a `WINGET_TOKEN` GitHub PAT with `public_repo` scope under **Settings → Secrets and variables → Actions** once the initial package PR merges).
 
 ## 2. Scoop (`ObsidianNetwork/scoop-bucket`)
 

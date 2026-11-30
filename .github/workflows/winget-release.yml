@@ -1,0 +1,43 @@
+name: Publish to Winget
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v3.4.2)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    name: Submit Winget Manifest
+    runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.draft && !github.event.release.prerelease)
+    steps:
+      - name: Check WINGET_TOKEN secret
+        id: check_token
+        shell: pwsh
+        env:
+          HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+        run: |
+          if ($env:HAS_TOKEN -ne 'true') {
+            Write-Host "::notice::WINGET_TOKEN secret is not configured yet. Add a PAT with public_repo scope under Settings > Secrets and variables > Actions as WINGET_TOKEN once microsoft/winget-pkgs#492806 merges."
+            "ready=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          } else {
+            "ready=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
+      - name: Publish release to microsoft/winget-pkgs
+        if: steps.check_token.outputs.ready == 'true'
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: ObsidianNetwork.TarkovNexus
+          installers-regex: 'TarkovNexus-v.*-Windows-x64\.zip$'
+          release-tag: ${{ inputs.tag || github.event.release.tag_name }}
+          fork-user: Jordanmuss99
+          token: ${{ secrets.WINGET_TOKEN }}
