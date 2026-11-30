@@ -1,0 +1,247 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_URL } from '../lib/site';
+
+const pageUrl = `${SITE_URL}/compare/`;
+
+const compareFaqs = [
+  {
+    question: 'What is the main difference between Tarkov Nexus and Tarkov Pilot?',
+    answer:
+      'Tarkov Nexus is 100% free and MIT open source, syncs directly with tarkov.dev interactive maps, and includes a built-in party system and compact frameless map window. Tarkov Pilot is built around the tarkov-market.com ecosystem.'
+  },
+  {
+    question: 'How does Tarkov Nexus differ from TarkovMonitor?',
+    answer:
+      'Both tools are open source and work with tarkov.dev and TarkovTracker. TarkovMonitor is a C# suite focused broadly on quest and flea tracking plus tarkov.dev remote control, while Tarkov Nexus is a lightweight Go and Wails desktop app focused on live map tracking, a compact map window, and multi-player squad position sharing.'
+  },
+  {
+    question: 'Do I need to pay for squad position sharing in Tarkov Nexus?',
+    answer:
+      'No. Hosting or joining a party room to share live map coordinates with teammates is free for every user.'
+  },
+  {
+    question: 'Is Tarkov Nexus related to Nexus Mods?',
+    answer:
+      'No. Tarkov Nexus is an Escape from Tarkov live map tracker and has no affiliation with Nexus Mods or SPT mod downloads.'
+  }
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare Map Trackers', item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: compareFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title="Tarkov Nexus vs Tarkov Pilot, Tarkov Market, Questie & Monitor | Tarkov Nexus"
+  description="Side-by-side comparison of Escape from Tarkov live map trackers: Tarkov Nexus, Tarkov Pilot, Tarkov Market, Tarkov Questie, and TarkovMonitor."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="compare-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Compare map trackers</span>
+        </nav>
+
+        <span class="eyebrow">Tool comparison</span>
+        <h1>How <span>Tarkov Nexus</span> compares to other map trackers</h1>
+        <p class="subpage-lede">
+          Escape from Tarkov players have several ways to track their raid position from
+          screenshot coordinates. Here is a straightforward breakdown of price, source code
+          access, squad sharing, and map integrations.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="compare-download">Download Tarkov Nexus</a>
+          <a href="/alternatives/tarkov-pilot" class="btn btn-secondary" data-analytics="nav" data-nav-item="compare-pilot">Tarkov Pilot alternative guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="comparison-matrix">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Feature matrix</span>
+          <h2>Side-by-side overview</h2>
+          <p>All screenshot-based map trackers read coordinates written by Escape from Tarkov when you press PrintScreen.</p>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col" class="is-nexus">Tarkov Nexus</th>
+                <th scope="col">Tarkov Pilot</th>
+                <th scope="col">Tarkov Market Live</th>
+                <th scope="col">Tarkov Questie</th>
+                <th scope="col">TarkovMonitor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Cost</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">100% Free</span></td>
+                <td>Free client (Market features gated)</td>
+                <td>Paid subscription</td>
+                <td>Paid tiers / freemium</td>
+                <td><span class="status-pill status-pill--yes">100% Free</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Open source</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">MIT License</span></td>
+                <td><span class="status-pill status-pill--no">Closed source</span></td>
+                <td><span class="status-pill status-pill--no">Closed source</span></td>
+                <td><span class="status-pill status-pill--no">Closed source</span></td>
+                <td><span class="status-pill status-pill--yes">GPL-3.0</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Map provider</th>
+                <td class="is-nexus"><code>tarkov.dev</code></td>
+                <td><code>tarkov-market.com</code></td>
+                <td><code>tarkov-market.com</code></td>
+                <td>Custom web map</td>
+                <td><code>tarkov.dev</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Auto map detection</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">Log watcher</span></td>
+                <td><span class="status-pill status-pill--yes">Supported</span></td>
+                <td><span class="status-pill status-pill--yes">Via Pilot</span></td>
+                <td><span class="status-pill status-pill--yes">Supported</span></td>
+                <td><span class="status-pill status-pill--yes">Log watcher</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Squad position sharing</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">Built-in free</span></td>
+                <td><span class="status-pill status-pill--partial">With TarkovPilotSync</span></td>
+                <td><span class="status-pill status-pill--partial">Paid tier</span></td>
+                <td><span class="status-pill status-pill--partial">Tier dependent</span></td>
+                <td><span class="status-pill status-pill--no">Not built-in</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Compact frameless window</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">Circle &amp; square</span></td>
+                <td><span class="status-pill status-pill--no">Browser / app</span></td>
+                <td><span class="status-pill status-pill--no">Browser</span></td>
+                <td><span class="status-pill status-pill--partial">Desktop window</span></td>
+                <td><span class="status-pill status-pill--no">Browser</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Quest sync</th>
+                <td class="is-nexus">Optional TarkovTracker</td>
+                <td>Market quests</td>
+                <td>Market quests</td>
+                <td>Built-in quests</td>
+                <td>TarkovTracker</td>
+              </tr>
+              <tr>
+                <th scope="row">No memory injection</th>
+                <td class="is-nexus"><span class="status-pill status-pill--yes">Screenshot + logs only</span></td>
+                <td><span class="status-pill status-pill--yes">Screenshot + logs</span></td>
+                <td><span class="status-pill status-pill--yes">Via Pilot</span></td>
+                <td><span class="status-pill status-pill--yes">Screenshot + logs</span></td>
+                <td><span class="status-pill status-pill--yes">Screenshot + logs</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="which-tool-fits">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Choosing a tracker</span>
+          <h2>Which tool fits which player</h2>
+        </div>
+
+        <div class="prose-grid prose-grid--3">
+          <article class="info-card">
+            <h3>Pick Tarkov Nexus if</h3>
+            <p>
+              You want a free, MIT-licensed Windows app that syncs to <code>tarkov.dev</code>, includes
+              real-time squad party rooms without a subscription, and offers a compact frameless map window.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Pick TarkovMonitor if</h3>
+            <p>
+              You already live inside TarkovTracker and want automated queue notifications, raid
+              log summaries, and flea tracking alongside basic <code>tarkov.dev</code> map remote control.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Pick Tarkov Market / Questie if</h3>
+            <p>
+              You already pay for a Tarkov Market or Questie ecosystem subscription and prefer keeping
+              your custom map markers and quest checklists inside their proprietary web UI.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="compare-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">FAQ</span>
+          <h2>Comparison questions</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {compareFaqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+
+        <div class="cta-band" style="margin-top: 3.5rem;">
+          <div>
+            <h2>Ready to try an open-source map tracker</h2>
+            <p>Download the Windows release, inspect the source on GitHub, or read the safety breakdown first.</p>
+          </div>
+          <div class="subpage-actions">
+            <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="compare-cta-download">Get Tarkov Nexus</a>
+            <a href="/is-it-safe" class="btn btn-secondary" data-analytics="nav" data-nav-item="compare-cta-safety">Read safety details</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

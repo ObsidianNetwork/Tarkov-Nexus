@@ -1,0 +1,164 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_URL } from '../lib/site';
+
+const baseUrl = import.meta.env.BASE_URL;
+const pageUrl = `${SITE_URL}/squad-map/`;
+
+const squadFaqs = [
+  {
+    question: 'How do teammates join my Tarkov Nexus squad map?',
+    answer:
+      'One player creates a party room inside Tarkov Nexus and shares the generated party code with teammates. Each player enters that code in their Tarkov Nexus app to broadcast their coordinates to the room.'
+  },
+  {
+    question: 'What data is shared with my squad?',
+    answer:
+      'Only your chosen display name, active map, coordinates, and heading from screenshot filenames are shared with the party room. Screenshot image files and EFT logs never leave your PC.'
+  },
+  {
+    question: 'Does squad position sharing cost anything?',
+    answer:
+      'No. The party server and squad map pins are completely free, and the party server source is also open source under the MIT license if your group prefers to self-host.'
+  },
+  {
+    question: 'Can we use it on a second monitor or compact overlay?',
+    answer:
+      'Yes. You can view your squad markers on a second monitor or keep the compact circle or square map window pinned above your game.'
+  }
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Squad Map Sharing', item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: squadFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title="Escape from Tarkov Live Squad Map Sharing | Tarkov Nexus"
+  description="Share real-time teammate positions on every Escape from Tarkov map for free. Built-in party rooms, compact map window, and privacy-first local screenshot parsing."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="squad-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Squad map sharing</span>
+        </nav>
+
+        <span class="eyebrow">Co-op and squad navigation</span>
+        <h1>See your whole squad on <span>one live Tarkov map</span></h1>
+        <p class="subpage-lede">
+          Stop guessing whether those footsteps behind Dorms are your duo partner or another team.
+          Tarkov Nexus includes free party rooms that show every squadmate's latest PrintScreen
+          marker on the map in real time.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="squad-download">Download for your squad</a>
+          <a href="/is-it-safe" class="btn btn-secondary" data-analytics="nav" data-nav-item="squad-safety">How privacy and safety work</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="squad-visual">
+      <div class="container">
+        <div class="split-media">
+          <div class="split-media-frame">
+            <img src={`${baseUrl}screens/party.png`} alt="Tarkov Nexus party window displaying squad room connection and teammate markers" loading="lazy" decoding="async" />
+          </div>
+
+          <div>
+            <span class="eyebrow">Party system</span>
+            <h2 style="font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 1rem;">Built for duos, trios, and full 5-man raids</h2>
+            <div class="prose-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+              <article class="info-card">
+                <h3>Join with a short party code</h3>
+                <p>Host a room in one click, pass the code over Discord, and your squadmates' positions appear on the same map view.</p>
+              </article>
+              <article class="info-card">
+                <h3>Auto map sync across raids</h3>
+                <p>Log-based map detection moves your map view automatically between Customs, Woods, Shoreline, Streets, Lighthouse, Reserve, Interchange, Factory, The Lab, and Ground Zero.</p>
+              </article>
+              <article class="info-card">
+                <h3>Self-hostable party server</h3>
+                <p>Use the hosted <code>party.tarkov.nexus</code> service out of the box, or run the MIT-licensed Go party server on your own machine or VPS.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="squad-overlay-preview">
+      <div class="container">
+        <div class="split-media">
+          <div>
+            <span class="eyebrow">Compact map window</span>
+            <h2 style="font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 1rem;">No second monitor required</h2>
+            <p class="subpage-lede" style="margin-bottom: 1.5rem;">
+              Switch between a full second-monitor map or the compact circle and square map windows
+              so you can glance at teammate positions and extracts between fights.
+            </p>
+            <div class="subpage-actions">
+              <a href="/compare" class="btn btn-secondary" data-analytics="nav" data-nav-item="squad-compare">Compare with other tools</a>
+            </div>
+          </div>
+
+          <div class="split-media-frame">
+            <img src={`${baseUrl}screens/overlay-circle.png`} alt="Tarkov Nexus compact circular map window showing raid position" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="squad-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">FAQ</span>
+          <h2>Squad map sharing questions</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {squadFaqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
