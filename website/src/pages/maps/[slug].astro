@@ -1,0 +1,161 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_URL } from '../../lib/site';
+import { MAPS, type TarkovMapInfo } from '../../lib/maps';
+
+export function getStaticPaths() {
+  return MAPS.map((map) => ({
+    params: { slug: map.slug },
+    props: { map }
+  }));
+}
+
+interface Props {
+  map: TarkovMapInfo;
+}
+
+const { map } = Astro.props;
+const pageUrl = `${SITE_URL}/maps/${map.slug}/`;
+const otherMaps = MAPS.filter((item) => item.slug !== map.slug).slice(0, 3);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Maps', item: `${SITE_URL}/maps/` },
+    { '@type': 'ListItem', position: 3, name: map.name, item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: map.faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title={`Live ${map.name} Map Tracker for Escape from Tarkov | Tarkov Nexus`}
+  description={map.description}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="map-detail-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/maps" data-analytics="nav" data-nav-item="breadcrumb-maps">Maps</a>
+          <span aria-hidden="true">/</span>
+          <span>{map.name}</span>
+        </nav>
+
+        <span class="eyebrow">{map.environment}</span>
+        <h1>Live <span>{map.name}</span> map position tracker</h1>
+        <p class="subpage-lede">{map.tagline}</p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item={`map-${map.slug}-download`}>Download Tarkov Nexus</a>
+          <a href="/squad-map" class="btn btn-secondary" data-analytics="nav" data-nav-item={`map-${map.slug}-squad`}>Squad map sharing</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="map-details">
+      <div class="container">
+        <div class="prose-grid">
+          <article class="info-card">
+            <h3>Why {map.name} is easy to misread</h3>
+            <ul>
+              {map.navigationChallenges.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h3>How Tarkov Nexus tracks {map.name}</h3>
+            <ul>
+              {map.howNexusHelps.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <p style="margin-top: 1rem;">
+              Auto-detected log identifiers: {map.logIds.map((id, idx) => (
+                <Fragment>
+                  <code>{id}</code>{idx < map.logIds.length - 1 ? ', ' : '.'}
+                </Fragment>
+              ))}
+            </p>
+          </article>
+        </div>
+
+        <div class="callout callout--green">
+          <h3>Zero game injection on {map.name}</h3>
+          <p>
+            Every coordinate comes from the local <code>PrintScreen</code> screenshot filename
+            Escape from Tarkov writes to disk. Screenshots never leave your PC. Read more on{' '}
+            <a href="/is-it-safe">Is Tarkov Nexus safe</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="map-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">{map.name} FAQ</span>
+          <h2>Tracking {map.name} with Tarkov Nexus</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {map.faqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="more-maps">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Explore more</span>
+          <h2>Other supported Tarkov maps</h2>
+        </div>
+
+        <div class="related-grid">
+          {otherMaps.map((other) => (
+            <a href={`/maps/${other.slug}`} class="related-card" data-analytics="nav" data-nav-item={`map-related-${other.slug}`}>
+              <span>{other.environment}</span>
+              <strong>{other.name}</strong>
+              <p>{other.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
