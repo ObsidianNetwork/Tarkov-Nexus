@@ -230,6 +230,10 @@ header {
   color: var(--text-primary);
 }
 
+.mobile-nav {
+  display: none;
+}
+
 /* --------------------------------------------------------------------------
    Buttons (DESIGN.md §2)
    -------------------------------------------------------------------------- */
@@ -1385,6 +1389,83 @@ footer {
     display: none;
   }
 
+  .mobile-nav {
+    display: block;
+    position: relative;
+  }
+
+  .mobile-nav-toggle {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .mobile-nav-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-nav[open] .mobile-nav-toggle {
+    border-color: var(--primary-purple);
+  }
+
+  .mobile-nav-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 225px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.65rem;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    z-index: calc(var(--z-header) + 1);
+  }
+
+  .mobile-nav-panel a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .mobile-nav-panel a:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .mobile-nav-panel .btn-discord--mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    color: var(--text-primary);
+    justify-content: center;
+  }
+
+  .mobile-nav-panel .btn-discord--mobile svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  footer {
+    padding-bottom: 5.5rem;
+  }
+
   .features {
     padding: 4rem 0;
   }
@@ -1566,13 +1647,16 @@ footer {
   gap: 0.5rem;
 }
 
-.info-card code {
+.info-card code,
+.callout code,
+.comparison-table code {
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--neon-green);
   background: rgba(6, 8, 11, 0.65);
-  padding: 0.15rem 0.4rem;
+  padding: 0.06rem 0.28rem;
   border-radius: 4px;
+  white-space: nowrap;
 }
 
 .callout {
@@ -1611,6 +1695,7 @@ footer {
 
 .comparison-table-wrap {
   overflow-x: auto;
+  scrollbar-color: var(--border-bright) var(--bg-dark);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-card);
@@ -1620,7 +1705,7 @@ footer {
 .comparison-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 720px;
+  min-width: 860px;
   font-size: 0.92rem;
 }
 
@@ -1640,12 +1725,29 @@ footer {
   color: var(--text-primary);
 }
 
+.comparison-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border-right: 1px solid var(--border-color);
+}
+
+.comparison-table thead th:first-child {
+  background: var(--bg-dark);
+  z-index: 3;
+}
+
+.comparison-table tbody th:first-child {
+  background: var(--bg-card);
+}
+
 .comparison-table th.is-nexus,
 .comparison-table td.is-nexus {
   background: rgba(88, 101, 242, 0.09);
 }
 
-.comparison-table tbody tr:last-child td {
+.comparison-table tbody tr:last-child td,
+.comparison-table tbody tr:last-child th {
   border-bottom: none;
 }
 
@@ -1665,6 +1767,7 @@ footer {
   font-weight: 600;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-full);
+  white-space: nowrap;
 }
 
 .status-pill--yes {
@@ -1689,7 +1792,7 @@ footer {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 2.5rem;
-  align-items: center;
+  align-items: start;
 }
 
 .split-media-frame {
@@ -1700,6 +1803,13 @@ footer {
   display: flex;
   justify-content: center;
   box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 1025px) {
+  .split-media-frame {
+    position: sticky;
+    top: 6.5rem;
+  }
 }
 
 .split-media-frame img {
