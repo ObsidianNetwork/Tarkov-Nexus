@@ -1,0 +1,233 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_URL, DISCORD_URL } from '../lib/site';
+
+const repoUrl = 'https://github.com/ObsidianNetwork/Tarkov-Nexus';
+const pageUrl = `${SITE_URL}/is-it-safe/`;
+
+const safetyFaqs = [
+  {
+    question: 'Does Tarkov Nexus inject into Escape from Tarkov or read game memory?',
+    answer:
+      'No. Tarkov Nexus never attaches to the Escape from Tarkov process, never reads RAM, never hooks DirectX, and never modifies game files. It works strictly by watching your local screenshot folder and reading the plain-text game log folder for map changes.'
+  },
+  {
+    question: 'How does Tarkov Nexus know my position without reading memory?',
+    answer:
+      'Escape from Tarkov writes your current map coordinates into the filename whenever you press your in-game screenshot key (PrintScreen by default). Tarkov Nexus watches for new files in that folder, parses the coordinates from the filename, and plots them on the tarkov.dev map.'
+  },
+  {
+    question: 'Is Tarkov Nexus affiliated with Nexus Mods?',
+    answer:
+      'No. Tarkov Nexus is an independent live map tracker by Obsidian Network and has no connection to Nexus Mods or single-player Tarkov mod repositories.'
+  },
+  {
+    question: 'What does Battlestate Games say about third-party companion tools?',
+    answer:
+      'Battlestate Games Terms of Service include broad language covering third-party software, and Battlestate Games does not formally whitelist external map trackers. In practice, passive screenshot-filename tools like TarkovMonitor, Tarkov Pilot, and Tarkov Nexus operate externally on files the game writes to disk rather than interacting with the game client or BattlEye.'
+  },
+  {
+    question: 'Are my screenshots or logs uploaded anywhere?',
+    answer:
+      'No. Image files and game logs remain on your PC. Only your parsed coordinates are sent to your paired tarkov.dev browser session, and to the party room if you choose to join a squad party.'
+  },
+  {
+    question: 'Can I verify the code and binaries myself?',
+    answer:
+      'Yes. The desktop app, party service, and website source are published under the MIT license on GitHub, and every Windows release includes a SHA-256 checksum file alongside the zip archive.'
+  }
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Is Tarkov Nexus Safe?', item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: safetyFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title="Is Tarkov Nexus Safe? Anti-Cheat, ToS & Privacy Explained | Tarkov Nexus"
+  description="How Tarkov Nexus tracks your Escape from Tarkov map position using local screenshot filenames without reading memory, injecting code, or uploading images."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="safety-overview">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Is Tarkov Nexus safe</span>
+        </nav>
+
+        <span class="eyebrow">Safety and transparency</span>
+        <h1>How Tarkov Nexus works, and why <span>nothing touches the game</span></h1>
+        <p class="subpage-lede">
+          Tarkov Nexus is a free, MIT-licensed Windows companion app that reads coordinates from
+          the screenshot filenames Escape from Tarkov writes to disk. No memory reading, no DLL
+          injection, and no game file edits.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="safety-download">Download Windows x64</a>
+          <a href={repoUrl} target="_blank" rel="noopener" class="btn btn-secondary" data-analytics="nav" data-nav-item="safety-source">Inspect source on GitHub</a>
+        </div>
+
+        <div class="callout callout--amber">
+          <h3>Not affiliated with Nexus Mods</h3>
+          <p>
+            Players sometimes confuse "Tarkov Nexus" with <strong>Nexus Mods</strong>
+            (<code>nexusmods.com</code>), which previously hosted Escape from Tarkov and SPT mod files.
+            Tarkov Nexus is not a mod manager and has no relationship with Nexus Mods or SPT mods.
+            It is strictly a live map-position companion built for <code>tarkov.dev</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="technical-boundaries">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Technical boundaries</span>
+          <h2>What the app reads, and what it never touches</h2>
+          <p>Every integration runs outside the game process using standard Windows file watchers.</p>
+        </div>
+
+        <div class="prose-grid">
+          <article class="info-card">
+            <h3>What Tarkov Nexus reads</h3>
+            <ul>
+              <li><strong>Screenshot filenames:</strong> When you press <code>PrintScreen</code>, EFT saves a file whose name includes your X, Y, Z coordinates. Tarkov Nexus parses those coordinates locally.</li>
+              <li><strong>Local game logs:</strong> Reads Escape from Tarkov's log directory to auto-detect which map your raid loaded into.</li>
+              <li><strong>Optional TarkovTracker token:</strong> If you enable quest sync, it fetches your active task list from <code>tarkovtracker.org</code>.</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h3>What Tarkov Nexus never does</h3>
+            <ul>
+              <li><strong>No memory access:</strong> Never opens the EFT process or reads RAM.</li>
+              <li><strong>No code injection:</strong> Never injects DLLs, hooks rendering APIs, or modifies game binaries.</li>
+              <li><strong>No packet sniffing:</strong> Never inspects, intercepts, or modifies Battlestate Games network traffic.</li>
+              <li><strong>No image uploads:</strong> Screenshots stay in your local folder; only map coordinates are sent to your browser map or squad party room.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="callout callout--green">
+          <h3>Open source and SHA-256 verified releases</h3>
+          <p>
+            You do not have to take anyone's word for how the binary behaves. Read the Go and Wails source
+            in <a href={repoUrl} target="_blank" rel="noopener">ObsidianNetwork/Tarkov-Nexus</a>, check
+            the published <code>.sha256</code> file next to every release zip, or ask questions directly
+            in our <a href={DISCORD_URL} target="_blank" rel="noopener">Discord community</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="tos-context">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Honest ToS context</span>
+          <h2>Understanding Battlestate Games Terms of Service</h2>
+          <p>Clear facts without hype or false guarantees.</p>
+        </div>
+
+        <div class="prose-grid prose-grid--3">
+          <article class="info-card">
+            <h3>No official whitelist</h3>
+            <p>
+              Battlestate Games does not formally approve or certify third-party companion apps,
+              including passive map trackers or overlays. Any external tool is always used at your
+              own discretion.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Same model as established trackers</h3>
+            <p>
+              Reading screenshot filenames and game log text is the same passive approach used for
+              years by tools such as TarkovMonitor and Tarkov Pilot, because EFT itself writes that
+              data to disk.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Works great in PvE too</h3>
+            <p>
+              Whether you play PvP raids or Escape from Tarkov PvE mode, auto map detection, squad
+              party pins, and optional TarkovTracker sync work out of the box without modifying the
+              game client.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="safety-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Safety FAQ</span>
+          <h2>Common safety and privacy questions</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {safetyFaqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="safety-next">
+      <div class="container">
+        <div class="related-grid">
+          <a href="/compare" class="related-card" data-analytics="nav" data-nav-item="related-compare">
+            <span>Comparison</span>
+            <strong>Compare Tarkov map trackers</strong>
+            <p>See how Tarkov Nexus stacks up against Tarkov Pilot, Tarkov Market, Questie, and TarkovMonitor.</p>
+          </a>
+          <a href="/alternatives/tarkov-pilot" class="related-card" data-analytics="nav" data-nav-item="related-pilot">
+            <span>Alternative</span>
+            <strong>Free Tarkov Pilot alternative</strong>
+            <p>Open-source position tracking with tarkov.dev sync and built-in squad rooms.</p>
+          </a>
+          <a href="/squad-map" class="related-card" data-analytics="nav" data-nav-item="related-squad">
+            <span>Co-op play</span>
+            <strong>Live Tarkov squad map</strong>
+            <p>Share real-time raid pins with your duo or full squad without manual callouts.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
