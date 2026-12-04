@@ -139,8 +139,11 @@ Shadows are tinted (purple-black, never pure black):
 - Sentence case everywhere; no exclamation marks in product copy.
 - No "elevate / seamless / unleash / next-gen" clichés.
 - Version strings and download counts always mono + tabular.
-- The site stays a single page; new content earns a section only when it
-  changes the visitor's decision path (hook → explain → prove → convert → retain).
+- The homepage stays focused on one scroll path; dedicated SEO decision pages
+  (`/is-it-safe`, `/compare`, `/alternatives/tarkov-pilot`, `/squad-map`, `/pve`,
+  `/maps`, `/maps/[slug]`) earn a route when they answer high-intent search
+  queries and guide visitors back to `/#download` (hook → explain → prove →
+  convert → retain).
 
 ## 6. Analytics contract
 

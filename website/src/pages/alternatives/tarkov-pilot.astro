@@ -1,0 +1,165 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_URL } from '../../lib/site';
+
+const baseUrl = import.meta.env.BASE_URL;
+const pageUrl = `${SITE_URL}/alternatives/tarkov-pilot/`;
+
+const pilotFaqs = [
+  {
+    question: 'Does Tarkov Nexus work the same way as Tarkov Pilot?',
+    answer:
+      'Yes. Both apps watch your Escape from Tarkov screenshot folder for PrintScreen coordinates and read game logs to detect your current map. Neither injects code or reads game memory.'
+  },
+  {
+    question: 'Why switch from Tarkov Pilot to Tarkov Nexus?',
+    answer:
+      'Tarkov Nexus is completely free, published under the MIT license, connects directly to tarkov.dev maps instead of a paid ecosystem, includes free squad position sharing, and ships a compact circle or square map window.'
+  },
+  {
+    question: 'Do I have to uninstall Tarkov Pilot first?',
+    answer:
+      'You do not have to uninstall anything just to test Tarkov Nexus, though you should close other screenshot watchers while testing so only one tool drives your map session at a time.'
+  }
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE_URL}/compare/` },
+    { '@type': 'ListItem', position: 3, name: 'Tarkov Pilot Alternative', item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: pilotFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title="Free Open-Source Tarkov Pilot Alternative | Tarkov Nexus"
+  description="Looking for a free, open-source Tarkov Pilot alternative? Tarkov Nexus syncs PrintScreen coordinates directly to tarkov.dev with built-in squad map sharing."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="pilot-alt-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/compare" data-analytics="nav" data-nav-item="breadcrumb-compare">Compare</a>
+          <span aria-hidden="true">/</span>
+          <span>Tarkov Pilot alternative</span>
+        </nav>
+
+        <span class="eyebrow">Open-source alternative</span>
+        <h1>A free, open-source <span>Tarkov Pilot alternative</span> built for tarkov.dev</h1>
+        <p class="subpage-lede">
+          If you want live PrintScreen coordinate tracking, automatic map switching, and real-time
+          squad markers without closed-source software or paid feature gates, Tarkov Nexus gives you
+          the full stack for free under the MIT license.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="pilot-download">Download Tarkov Nexus</a>
+          <a href="/compare" class="btn btn-secondary" data-analytics="nav" data-nav-item="pilot-compare">See full comparison table</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="pilot-differences">
+      <div class="container">
+        <div class="split-media">
+          <div>
+            <span class="eyebrow">Why players switch</span>
+            <h2 style="font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 1rem;">Everything you need in one lightweight Go and Wails app</h2>
+            <div class="prose-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+              <article class="info-card">
+                <h3>Direct tarkov.dev integration</h3>
+                <p>No Tarkov Market subscription required. Connect a Remote ID from tarkov.dev or use the built-in compact map window.</p>
+              </article>
+              <article class="info-card">
+                <h3>Built-in squad party rooms</h3>
+                <p>Host a party code and see teammates' live positions alongside yours without installing extra third-party sync plugins.</p>
+              </article>
+              <article class="info-card">
+                <h3>Auditable MIT source code</h3>
+                <p>Inspect how screenshots, logs, and network sockets work in public on GitHub before you run a single binary.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="split-media-frame">
+            <img src={`${baseUrl}screens/dashboard.png`} alt="Tarkov Nexus desktop dashboard showing live connection status, map detection, and party controls" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="switch-in-minutes">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Quick start</span>
+          <h2>Switch in three steps</h2>
+          <p>Portable Windows archive with no installer bloat.</p>
+        </div>
+
+        <div class="prose-grid prose-grid--3">
+          <article class="info-card">
+            <h3>1. Extract and launch</h3>
+            <p>Download the latest Windows x64 zip from <a href="/#download" style="color: var(--light-purple);">the download section</a>, extract it, and run <code>TarkovNexus.exe</code>.</p>
+          </article>
+          <article class="info-card">
+            <h3>2. Connect tarkov.dev or overlay</h3>
+            <p>Confirm your EFT screenshot and log folders in the setup wizard, then link your <code>tarkov.dev</code> Remote ID or open the compact map window.</p>
+          </article>
+          <article class="info-card">
+            <h3>3. Press PrintScreen in raid</h3>
+            <p>As soon as a raid starts, Tarkov Nexus detects the map from your logs and moves your marker each time you take a screenshot.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="pilot-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">FAQ</span>
+          <h2>Switching from Tarkov Pilot</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {pilotFaqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
