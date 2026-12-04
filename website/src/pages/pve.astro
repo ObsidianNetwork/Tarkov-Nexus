@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_URL } from '../lib/site';
+import { MAPS } from '../lib/maps';
+
+const pageUrl = `${SITE_URL}/pve/`;
+
+const pveFaqs = [
+  {
+    question: 'Does Tarkov Nexus work in Escape from Tarkov PvE mode?',
+    answer:
+      'Yes. Escape from Tarkov PvE raids write the exact same local game logs and PrintScreen coordinate filenames as PvP raids, so auto map detection, tarkov.dev sync, and squad party rooms work identically.'
+  },
+  {
+    question: 'Does TarkovTracker quest sync support PvE mode?',
+    answer:
+      'Yes. Tarkov Nexus connects to TarkovTracker.org API v2 and lets you set your TarkovTracker game mode to PvE so your PvE quest objectives appear on the map.'
+  },
+  {
+    question: 'Can my co-op PvE squad share positions on one map?',
+    answer:
+      'Yes. Create a free party room code in Tarkov Nexus and share it with your PvE teammates so everyone sees each other on the live map in real time.'
+  },
+  {
+    question: 'Is Tarkov Nexus for official EFT PvE or SPT mods?',
+    answer:
+      'Tarkov Nexus is built as a live map companion for official Escape from Tarkov (both PvP and official PvE mode). It is not affiliated with Nexus Mods or SPT mod repositories.'
+  }
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'PvE Mode', item: pageUrl }
+  ]
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: pveFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  }))
+};
+---
+
+<Layout
+  title="Escape from Tarkov PvE Live Map Tracker | Tarkov Nexus"
+  description="Free, open-source live map tracker for Escape from Tarkov PvE mode. Auto-detect all 10 maps, sync PrintScreen coordinates to tarkov.dev, share co-op squad pins, and track PvE quests."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="pve-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>PvE mode</span>
+        </nav>
+
+        <span class="eyebrow">Escape from Tarkov PvE</span>
+        <h1>A free live map tracker built for <span>Tarkov PvE raids</span></h1>
+        <p class="subpage-lede">
+          Learn every extract, navigate multi-floor buildings, and coordinate co-op PvE squads
+          without paying for subscriptions or modifying game files. Everything syncs straight from
+          local screenshot filenames to <code>tarkov.dev</code>.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="pve-download">Download for Windows</a>
+          <a href="/maps" class="btn btn-secondary" data-analytics="nav" data-nav-item="pve-maps">Browse all 10 maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="pve-benefits">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Why PvE players use it</span>
+          <h2>Focus on quests and raids instead of guessing landmarks</h2>
+          <p>Designed for solo PvE progression and co-op friend groups.</p>
+        </div>
+
+        <div class="prose-grid prose-grid--3">
+          <article class="info-card">
+            <h3>Learn extracts at your own pace</h3>
+            <p>
+              Take a screenshot with <code>PrintScreen</code> after spawning or clearing an area to
+              check your exact position relative to extracts, stashes, and boss zones.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>TarkovTracker PvE quest sync</h3>
+            <p>
+              Point Tarkov Nexus to your <code>tarkovtracker.org</code> API token with game mode set
+              to <code>pve</code> so active quest objectives appear alongside your marker.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Free co-op squad rooms</h3>
+            <p>
+              Host a party code for your PvE squad and view teammate pins on one shared map or inside
+              the compact circle and square overlay windows.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout callout--green">
+          <h3>Zero memory reading or mod installation</h3>
+          <p>
+            Tarkov Nexus runs externally on Windows by reading local EFT logs and screenshot
+            filenames. It never touches game memory or installs mods, and it is not affiliated with
+            Nexus Mods. Read the full breakdown on <a href="/is-it-safe">Is Tarkov Nexus safe</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section" id="pve-maps-list">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Auto-detected maps</span>
+          <h2>All 10 supported Escape from Tarkov maps</h2>
+          <p>Explore how Tarkov Nexus handles spawns, extracts, and verticality on each map.</p>
+        </div>
+
+        <div class="related-grid">
+          {MAPS.map((map) => (
+            <a href={`/maps/${map.slug}`} class="related-card" data-analytics="nav" data-nav-item={`pve-map-${map.slug}`}>
+              <span>{map.environment}</span>
+              <strong>{map.name}</strong>
+              <p>{map.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="pve-faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">PvE FAQ</span>
+          <h2>Common PvE questions</h2>
+        </div>
+
+        <div class="subpage-faq-list">
+          {pveFaqs.map((item) => (
+            <details class="subpage-faq-item" data-question={item.question}>
+              <summary>
+                <span>{item.question}</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </summary>
+              <div class="subpage-faq-answer">
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

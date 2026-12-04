@@ -7,11 +7,13 @@
 **See your position on [tarkov.dev](https://tarkov.dev) maps in real time.**
 
 [![Website](https://img.shields.io/badge/website-tarkov.nexus-5865F2?style=flat-square)](https://tarkov.nexus)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/RfsVFVCS5j)
 [![Latest Release](https://img.shields.io/github/v/release/ObsidianNetwork/Tarkov-Nexus?style=flat-square)](https://github.com/ObsidianNetwork/Tarkov-Nexus/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/ObsidianNetwork/Tarkov-Nexus/total?style=flat-square)](https://github.com/ObsidianNetwork/Tarkov-Nexus/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00D4AA?style=flat-square)](LICENSE)
 [![Built with Wails](https://img.shields.io/badge/built%20with-Wails-DF0000?style=flat-square)](https://wails.io)
 
-[Download](https://github.com/ObsidianNetwork/Tarkov-Nexus/releases/latest) · [Website](https://tarkov.nexus) · [Changelog](CHANGELOG.md) · [Report a Bug](https://github.com/ObsidianNetwork/Tarkov-Nexus/issues)
+[Download](https://github.com/ObsidianNetwork/Tarkov-Nexus/releases/latest) · [Website](https://tarkov.nexus) · [Safety FAQ](https://tarkov.nexus/is-it-safe) · [Compare Tools](https://tarkov.nexus/compare) · [Discord](https://discord.gg/RfsVFVCS5j) · [Changelog](CHANGELOG.md) · [Report a Bug](https://github.com/ObsidianNetwork/Tarkov-Nexus/issues)
 
 </div>
 
@@ -24,6 +26,15 @@ that monitors your game and automatically syncs your in-raid coordinates to the
 interactive maps on [tarkov.dev](https://tarkov.dev). Take a screenshot in-game
 and your marker appears on the map — no memory injection and no game
 modification.
+
+> **Note:** Tarkov Nexus is an independent live map tracker and is **not affiliated with Nexus Mods** or single-player Tarkov mod repositories.
+
+<div align="center">
+  <img src="website/public/screens/dashboard.png" alt="Tarkov Nexus desktop dashboard" width="48%" />
+  <img src="website/public/screens/party.png" alt="Tarkov Nexus squad party view" width="48%" />
+  <br />
+  <img src="website/public/screens/overlay-circle.png" alt="Tarkov Nexus compact circular map window" width="42%" />
+</div>
 
 This repository contains the sanitized public source snapshot for the desktop
 application, the party service, the landing page at
@@ -42,7 +53,28 @@ material never become part of this repository's ancestry.
 - **Compact Map Window** — Keep a small frameless map pinned above the game
 - **Stable/Beta Updates** — Choose the release channel that suits you
 - **Privacy First** — Screenshots and game logs stay local
-- **Quest Tracking** — Optional [TarkovTracker](https://tarkovtracker.io) integration
+- **Quest Tracking** — Optional [TarkovTracker](https://tarkovtracker.org) integration
+
+## How Tarkov Nexus Compares
+
+| Feature | Tarkov Nexus | Tarkov Pilot | Tarkov Market Live | Tarkov Questie | TarkovMonitor |
+|---|---|---|---|---|---|
+| **Price** | Free | Free client (Market features gated) | Paid subscription | Paid / freemium | Free |
+| **Open Source** | MIT | Closed | Closed | Closed | GPL-3.0 |
+| **Map Provider** | `tarkov.dev` | `tarkov-market.com` | `tarkov-market.com` | Custom web map | `tarkov.dev` |
+| **Squad Position Sharing** | Built-in free | With TarkovPilotSync | Paid tier | Tier dependent | No |
+| **Compact Frameless Window** | Circle & Square | No | No | Desktop window | No |
+| **No Memory Injection** | Screenshot + logs only | Yes | Yes | Yes | Yes |
+
+See the full breakdown at [tarkov.nexus/compare](https://tarkov.nexus/compare).
+
+## Safety, Privacy & Anti-Cheat FAQ
+
+- **Does it inject into Escape from Tarkov or read memory?** No. Tarkov Nexus never attaches to the game process, reads RAM, hooks rendering APIs, or modifies game files. It watches your local EFT screenshot folder and parses coordinates from screenshot filenames alongside local game logs for map detection.
+- **Do my screenshots or logs leave my PC?** No. Only parsed map coordinates are sent to your `tarkov.dev` session (and to your party room if you join a squad party).
+- **Can I verify the binaries?** Yes — inspect the Go/Wails source in this repo and verify every release zip against its published `.sha256` file.
+
+Read the full breakdown at [tarkov.nexus/is-it-safe](https://tarkov.nexus/is-it-safe).
 
 ## How It Works
 
@@ -138,5 +170,5 @@ feature, please [open an issue](https://github.com/ObsidianNetwork/Tarkov-Nexus/
 ## Disclaimer
 
 Tarkov Nexus is a community-made tool and is **not affiliated with Battlestate
-Games** or the official Escape from Tarkov product. All trademarks belong to
-their respective owners.
+Games**, the official Escape from Tarkov product, or **Nexus Mods**. All
+trademarks belong to their respective owners.

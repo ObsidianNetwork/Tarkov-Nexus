@@ -1,0 +1,67 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_URL } from '../../lib/site';
+import { MAPS } from '../../lib/maps';
+
+const pageUrl = `${SITE_URL}/maps/`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Supported Maps', item: pageUrl }
+  ]
+};
+---
+
+<Layout
+  title="Supported Escape from Tarkov Live Maps | Tarkov Nexus"
+  description="Every Escape from Tarkov map supported by Tarkov Nexus: Customs, Woods, Shoreline, Interchange, Reserve, Lighthouse, Streets of Tarkov, Factory, The Lab, and Ground Zero."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+  <main id="main">
+    <section class="subpage-hero" id="maps-index-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-analytics="nav" data-nav-item="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Supported maps</span>
+        </nav>
+
+        <span class="eyebrow">Auto map detection</span>
+        <h1>Every <span>Escape from Tarkov map</span>, detected automatically</h1>
+        <p class="subpage-lede">
+          Tarkov Nexus watches your local game logs to switch maps automatically when you load into
+          any raid, then plots your PrintScreen coordinates onto <code>tarkov.dev</code>.
+        </p>
+
+        <div class="subpage-actions">
+          <a href="/#download" class="btn btn-primary" data-analytics="nav" data-nav-item="maps-download">Download Tarkov Nexus</a>
+          <a href="/pve" class="btn btn-secondary" data-analytics="nav" data-nav-item="maps-pve">PvE guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-section subpage-section--alt" id="maps-directory">
+      <div class="container">
+        <div class="related-grid">
+          {MAPS.map((map) => (
+            <a href={`/maps/${map.slug}`} class="related-card" data-analytics="nav" data-nav-item={`maps-card-${map.slug}`}>
+              <span>{map.logIds.join(' / ')}</span>
+              <strong>{map.name}</strong>
+              <p>{map.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
