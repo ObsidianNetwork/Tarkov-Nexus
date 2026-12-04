@@ -5,11 +5,6 @@ export default defineConfig({
   site: 'https://tarkov.nexus',
   base: '/',
   output: 'static',
-  integrations: [
-    sitemap({
-      changefreq: 'weekly',
-      priority: 0.7,
-      lastmod: new Date()
-    })
-  ]
+  // Omit lastmod until it reflects page edits rather than the build time.
+  integrations: [sitemap()]
 });
