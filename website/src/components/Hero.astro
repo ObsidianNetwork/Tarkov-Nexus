@@ -14,7 +14,7 @@ const { version, downloadUrl } = await getLatestRelease();
       <div class="hero-text">
         <p class="hero-eyebrow">Free &amp; open source</p>
         <h1>Live <span>Tarkov Map</span> Position Tracker</h1>
-        <p class="hero-subtitle">See your real-time position on every Escape from Tarkov map: Customs, Woods, Shoreline, Lighthouse, Reserve, Streets, Interchange, Factory, and Ground Zero. Everything syncs instantly to tarkov.dev.</p>
+        <p class="hero-subtitle">Tarkov Nexus is a free, open-source Windows app for Escape from Tarkov. It reads coordinates from screenshot filenames and updates your tarkov.dev map marker each time you take an in-game screenshot. Explore the <a href="https://tarkov.nexus/maps/">supported maps</a> or share your latest position with your squad.</p>
         <DownloadCounter variant="hero" />
         <div class="hero-buttons">
           <a href={downloadUrl} class="btn btn-primary" data-analytics="download" data-channel="stable">
@@ -38,3 +38,14 @@ const { version, downloadUrl } = await getLatestRelease();
     </div>
   </div>
 </section>
+
+<style>
+  .hero-subtitle a {
+    color: var(--text-primary);
+    text-underline-offset: 0.2em;
+  }
+
+  .hero-subtitle a:hover {
+    color: var(--neon-green);
+  }
+</style>
