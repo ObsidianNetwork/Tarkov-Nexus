@@ -2,7 +2,7 @@
 export const faqs = [
   {
     question: "What is Tarkov Nexus?",
-    answer: "Tarkov Nexus is a free, open-source desktop tool that displays your real-time position on the Escape from Tarkov map. It reads coordinates from your in-game screenshots and pushes them to the live tarkov.dev interactive map so you and your squad can see exactly where you are during a raid."
+    answer: "Tarkov Nexus is a free, open-source Windows app for Escape from Tarkov. It reads coordinates from screenshot filenames and updates your tarkov.dev marker each time you take an in-game screenshot, usually with PrintScreen. It shows your latest recorded position, not continuous movement between screenshots."
   },
   {
     question: "Which Tarkov maps are supported?",
@@ -14,7 +14,7 @@ export const faqs = [
   },
   {
     question: "Is Tarkov Nexus a cheat or against the rules?",
-    answer: "No. Tarkov Nexus only reads screenshot filenames that the game itself writes to disk. It never injects code, reads game memory, or modifies the Escape from Tarkov client. It is functionally identical to manually opening a screenshot and reading the coordinates yourself."
+    answer: 'Tarkov Nexus reads screenshot filenames for position and local game logs for map detection. It does not inject code, read game memory, or modify the game client. That does not guarantee approval under Battlestate Games rules or protection from anti-cheat action. Read <a href="https://tarkov.nexus/is-it-safe/">how the app works and its safety limitations</a> before using it.'
   },
   {
     question: "Is Tarkov Nexus free?",
@@ -26,7 +26,7 @@ export const faqs = [
   },
   {
     question: "Can I share my position with my squad?",
-    answer: "Yes. The built-in Party System lets you host or join a local-network party so everyone in your group sees each other's positions on the same Tarkov map in real time."
+    answer: 'Yes. Create or join a party room and share its code with teammates. Use the hosted party service or self-host the open-source server. Each player shares their latest screenshot position, rather than continuous movement. See the <a href="https://tarkov.nexus/squad-map/">squad map sharing guide</a>.'
   },
   {
     question: "What are the system requirements?",
@@ -34,7 +34,7 @@ export const faqs = [
   },
   {
     question: "Does Tarkov Nexus upload my screenshots?",
-    answer: "No. All screenshot processing happens locally on your machine. Only your map coordinates are transmitted. No images, logs, or personal data ever leave your computer."
+    answer: "Screenshot images are processed locally, not uploaded for position tracking. Parsed position data is sent to your paired map. If you join a party, the room also receives your chosen display name, active map, coordinates, and heading. Optional integrations make their own network requests; the app is not entirely offline."
   },
   {
     question: "Does Tarkov Nexus track quests on the map?",
@@ -130,6 +130,15 @@ export const faqs = [
 
   .faq-answer p {
     margin: 0;
+  }
+
+  .faq-answer :global(a) {
+    color: var(--text-primary);
+    text-underline-offset: 0.2em;
+  }
+
+  .faq-answer :global(a:hover) {
+    color: var(--neon-green);
   }
 
   @media (max-width: 640px) {
