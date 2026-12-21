@@ -55,6 +55,14 @@ type Watcher struct {
 	logger          logger.Logger
 }
 
+var (
+	// scenePresetRegex captures the map bundle name, without any "_preset" suffix.
+	scenePresetRegex = regexp.MustCompile(`scene preset path:maps/([A-Za-z0-9_]+?)(?:_preset)?\.bundle`)
+
+	// transitLocationsRegex captures the Locations list of a PvE [Transit] line.
+	transitLocationsRegex = regexp.MustCompile(`Locations:([^\r\n]*)`)
+)
+
 // NewWatcher creates a new game log watcher
 func NewWatcher(log logger.Logger) *Watcher {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -684,21 +692,15 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 
 	// Scene preset path - can be used as fallback for map detection
 	if strings.Contains(eventLine, "application|scene preset path:maps/") {
-		sceneRegex := regexp.MustCompile(`scene preset path:maps/([^_]+)(?:_([^.]+))?_preset\.bundle`)
-		matches := sceneRegex.FindStringSubmatch(eventLine)
+		// The bundle name is the map's asset name with an optional "_preset"
+		// suffix: "customs_preset", "factory_day_preset", "rezerv_base_preset",
+		// and "shopping_mall" (Interchange, which has no suffix). The previous
+		// pattern required "_preset" and split on the first underscore, so
+		// Interchange never matched at all.
+		matches := scenePresetRegex.FindStringSubmatch(eventLine)
 		if len(matches) > 1 {
-			baseMap := matches[1]
-			variant := ""
-			if len(matches) > 2 && matches[2] != "" {
-				variant = matches[2]
-			}
-			
-			// Construct map name (e.g., "factory_day", "woods")
-			mapName := baseMap
-			if variant != "" {
-				mapName = baseMap + "_" + variant
-			}
-			
+			mapName := matches[1]
+
 			normalizedMapName := gw.mapResolver.GetNormalizedName(mapName)
 			displayName := gw.mapResolver.GetDisplayName(mapName)
 			
@@ -787,6 +789,59 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 				gw.logger.Warning(fmt.Sprintf("⚠️  Unknown map detected: %s - adding to map resolver needed", internalMapName))
 			}
 		}
+		return
+	}
+
+	// [Transit] with Locations - PvE map info since EFT 1.3.5.
+	//
+	// From 1.3.5 a PvE raid no longer logs the TRACE-NetworkGameCreate
+	// profileStatus line, which was the only place the location ID appeared.
+	// What it logs instead, once the map has loaded, is:
+	//
+	//   [Transit] Flag:Common, RaidId:<id>, Count:0, Locations:bigmap ->
+	//
+	// Locations lists the maps of the raid in order, so the last entry is the
+	// one the player is on. PvP raids log a different [Transit] line with no
+	// Locations field, which this ignores.
+	if strings.Contains(eventLine, "application|[Transit]") && strings.Contains(eventLine, "Locations:") {
+		matches := transitLocationsRegex.FindStringSubmatch(eventLine)
+		if len(matches) < 2 {
+			return
+		}
+
+		internalMapName := ""
+		for _, part := range strings.Split(matches[1], "->") {
+			if name := strings.TrimSpace(part); name != "" {
+				internalMapName = name
+			}
+		}
+		if internalMapName == "" {
+			return
+		}
+
+		normalizedMapName := gw.mapResolver.GetNormalizedName(internalMapName)
+		if normalizedMapName == "" {
+			gw.logger.Warning(fmt.Sprintf("⚠️  Unknown map in transit line: %s - adding to map resolver needed", internalMapName))
+			return
+		}
+
+		alreadyKnown := gw.raidInfo.NormalizedMap == normalizedMapName
+		gw.raidInfo.Map = internalMapName
+		gw.raidInfo.NormalizedMap = normalizedMapName
+		gw.raidInfo.Online = false
+
+		if alreadyKnown {
+			// The scene preset fallback already sent this map; don't send it again.
+			gw.logger.Debug(fmt.Sprintf("📋 Transit line confirms map: %s -> %s", internalMapName, normalizedMapName))
+			return
+		}
+
+		gw.logger.Info(fmt.Sprintf("🗺️  Map detected from transit line: %s -> %s (%s) [%s]",
+			internalMapName, normalizedMapName, gw.mapResolver.GetDisplayName(internalMapName), gw.currentProfile.Type))
+		gw.emit("mapLoaded", map[string]interface{}{
+			"raidInfo": gw.raidInfo,
+			"profile":  gw.currentProfile,
+		})
 		return
 	}
 
