@@ -44,6 +44,11 @@ func NewMapResolver() *MapResolver {
 			{NameID: "ground-zero", NormalizedName: "ground-zero", DisplayName: "Ground Zero"},
 			{NameID: "sandbox", NormalizedName: "ground-zero", DisplayName: "Ground Zero"},
 			{NameID: "sandbox_high", NormalizedName: "ground-zero", DisplayName: "Ground Zero"},
+			// Scene preset bundle names that differ from the location ID. PvE raids
+			// since 1.3.5 log no profileStatus line, so the bundle name is often the
+			// first map hint the watcher sees.
+			{NameID: "city", NormalizedName: "streets-of-tarkov", DisplayName: "Streets of Tarkov"},
+			{NameID: "shopping_mall", NormalizedName: "interchange", DisplayName: "Interchange"},
 		},
 	}
 }

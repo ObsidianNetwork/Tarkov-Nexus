@@ -51,9 +51,27 @@ type Watcher struct {
 	cancel          context.CancelFunc
 	eventHandlers   map[string][]func(interface{})
 	handlerMutex    sync.RWMutex
+	// handlersWG counts event handlers still running, so tests can wait
+	// for every emitted event instead of sleeping.
+	handlersWG      sync.WaitGroup
+	// mapSentForRaid is the normalized map already sent in a mapLoaded for
+	// the current raid. raidInfo can still hold the last raid's map (a raid
+	// that ends via SelectProfile keeps it), so dedupe against this instead.
+	mapSentForRaid  string
 	watcherMutex    sync.Mutex
 	logger          logger.Logger
 }
+
+var (
+	// scenePresetRegex captures the map bundle name, without any "_preset" suffix.
+	scenePresetRegex = regexp.MustCompile(`scene preset path:maps/([A-Za-z0-9_]+?)(?:_preset)?\.bundle`)
+
+	// transitLocationsRegex captures the Locations list of a PvE [Transit] line.
+	transitLocationsRegex = regexp.MustCompile(`Locations:([^\r\n]*)`)
+
+	// transitRaidIDRegex captures the RaidId of a PvE [Transit] line.
+	transitRaidIDRegex = regexp.MustCompile(`RaidId:([^,\s]+)`)
+)
 
 // NewWatcher creates a new game log watcher
 func NewWatcher(log logger.Logger) *Watcher {
@@ -645,10 +663,12 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 				gw.raidInfo = RaidInfo{
 					ProfileType: gw.currentProfile.Type,
 				}
+				gw.mapSentForRaid = ""
 			} else {
 				// During live monitoring, SelectProfile means raid ended
 				if gw.raidInfo.StartedTime != nil && gw.raidInfo.EndedTime == nil {
 					gw.raidInfo.EndedTime = &eventTime
+					gw.mapSentForRaid = ""
 					gw.logger.Info(fmt.Sprintf("🚪 Raid ended (detected via SelectProfile)"))
 					gw.emit("raidEnded", map[string]interface{}{
 						"raidInfo": gw.raidInfo,
@@ -684,21 +704,15 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 
 	// Scene preset path - can be used as fallback for map detection
 	if strings.Contains(eventLine, "application|scene preset path:maps/") {
-		sceneRegex := regexp.MustCompile(`scene preset path:maps/([^_]+)(?:_([^.]+))?_preset\.bundle`)
-		matches := sceneRegex.FindStringSubmatch(eventLine)
+		// The bundle name is the map's asset name with an optional "_preset"
+		// suffix: "customs_preset", "factory_day_preset", "rezerv_base_preset",
+		// and "shopping_mall" (Interchange, which has no suffix). The previous
+		// pattern required "_preset" and split on the first underscore, so
+		// Interchange never matched at all.
+		matches := scenePresetRegex.FindStringSubmatch(eventLine)
 		if len(matches) > 1 {
-			baseMap := matches[1]
-			variant := ""
-			if len(matches) > 2 && matches[2] != "" {
-				variant = matches[2]
-			}
-			
-			// Construct map name (e.g., "factory_day", "woods")
-			mapName := baseMap
-			if variant != "" {
-				mapName = baseMap + "_" + variant
-			}
-			
+			mapName := matches[1]
+
 			normalizedMapName := gw.mapResolver.GetNormalizedName(mapName)
 			displayName := gw.mapResolver.GetDisplayName(mapName)
 			
@@ -711,6 +725,7 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 				gw.logger.Info(fmt.Sprintf("🗺️  Fallback map detected from scene preset: %s -> %s (%s) [Offline]", mapName, normalizedMapName, displayName))
 
 				// Emit map loaded event
+				gw.mapSentForRaid = normalizedMapName
 				gw.emit("mapLoaded", map[string]interface{}{
 					"raidInfo": gw.raidInfo,
 					"profile":  gw.currentProfile,
@@ -779,6 +794,7 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 				}
 
 				gw.logger.Info(fmt.Sprintf("🗺️  Map detected: %s -> %s (%s) [%s]", internalMapName, normalizedMapName, displayName, onlineStatus))
+				gw.mapSentForRaid = normalizedMapName
 				gw.emit("mapLoaded", map[string]interface{}{
 					"raidInfo": gw.raidInfo,
 					"profile":  gw.currentProfile,
@@ -787,6 +803,63 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 				gw.logger.Warning(fmt.Sprintf("⚠️  Unknown map detected: %s - adding to map resolver needed", internalMapName))
 			}
 		}
+		return
+	}
+
+	// [Transit] with Locations - PvE map info since EFT 1.3.5.
+	//
+	// From 1.3.5 a PvE raid no longer logs the TRACE-NetworkGameCreate
+	// profileStatus line, which was the only place the location ID appeared.
+	// What it logs instead, once the map has loaded, is:
+	//
+	//   [Transit] Flag:Common, RaidId:<id>, Count:0, Locations:bigmap ->
+	//
+	// Locations lists the maps of the raid in order, so the last entry is the
+	// one the player is on. PvP raids log a different [Transit] line with no
+	// Locations field, which this ignores.
+	if strings.Contains(eventLine, "application|[Transit]") && strings.Contains(eventLine, "Locations:") {
+		matches := transitLocationsRegex.FindStringSubmatch(eventLine)
+		if len(matches) < 2 {
+			return
+		}
+
+		internalMapName := ""
+		for _, part := range strings.Split(matches[1], "->") {
+			if name := strings.TrimSpace(part); name != "" {
+				internalMapName = name
+			}
+		}
+		if internalMapName == "" {
+			return
+		}
+
+		normalizedMapName := gw.mapResolver.GetNormalizedName(internalMapName)
+		if normalizedMapName == "" {
+			gw.logger.Warning(fmt.Sprintf("⚠️  Unknown map in transit line: %s - adding to map resolver needed", internalMapName))
+			return
+		}
+
+		gw.raidInfo.Map = internalMapName
+		gw.raidInfo.NormalizedMap = normalizedMapName
+		gw.raidInfo.Online = false
+		if raidIDMatches := transitRaidIDRegex.FindStringSubmatch(eventLine); len(raidIDMatches) > 1 {
+			gw.raidInfo.RaidID = raidIDMatches[1]
+		}
+
+		if gw.mapSentForRaid == normalizedMapName {
+			// The scene preset fallback already sent this map for this raid;
+			// don't send it again.
+			gw.logger.Debug(fmt.Sprintf("📋 Transit line confirms map: %s -> %s", internalMapName, normalizedMapName))
+			return
+		}
+
+		gw.logger.Info(fmt.Sprintf("🗺️  Map detected from transit line: %s -> %s (%s) [%s]",
+			internalMapName, normalizedMapName, gw.mapResolver.GetDisplayName(internalMapName), gw.currentProfile.Type))
+		gw.mapSentForRaid = normalizedMapName
+		gw.emit("mapLoaded", map[string]interface{}{
+			"raidInfo": gw.raidInfo,
+			"profile":  gw.currentProfile,
+		})
 		return
 	}
 
@@ -812,6 +885,7 @@ func (gw *Watcher) processLogEvent(eventLine string, eventTime time.Time, initia
 		gw.emit("raidExited", gw.raidInfo)
 
 		// Reset raid info
+		gw.mapSentForRaid = ""
 		gw.raidInfo = RaidInfo{
 			ProfileType: gw.currentProfile.Type,
 		}
@@ -834,7 +908,9 @@ func (gw *Watcher) emit(event string, data interface{}) {
 
 	if handlers, exists := gw.eventHandlers[event]; exists {
 		for _, handler := range handlers {
+			gw.handlersWG.Add(1)
 			go func(h func(interface{}), ev string) {
+				defer gw.handlersWG.Done()
 				defer func() {
 					if r := recover(); r != nil {
 						gw.logger.Error(fmt.Sprintf("Panic in game watcher event handler [%s]: %v", ev, r))
