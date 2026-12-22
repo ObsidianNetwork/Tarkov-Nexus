@@ -11,6 +11,13 @@ The entries through v3.3.4 were reconstructed from the surviving release
 metadata and the private release/tag history. They are written as user-facing
 summaries rather than copied private commit messages.
 
+## [v3.4.2] - 2026-12-22
+
+### Fixed
+
+- Fixed automatic map detection in PvE raids after the EFT 1.3.5 patch, and fixed Interchange and Streets of Tarkov detection when only the scene preset is logged.
+- Fixed the map not being detected in a PvE raid on the same map as the raid before it.
+
 ## [v3.4.1] - 2026-11-17
 
 ### Fixed
