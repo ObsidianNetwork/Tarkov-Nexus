@@ -35,8 +35,18 @@ test('the built beta card downloads the newest published beta rather than a hard
     newestBeta,
   ];
   const requested = [];
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  const githubAuth = [];
+  const savedToken = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = 'test-token';
+  t.after(() => {
+    if (savedToken === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = savedToken;
+  });
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
     requested.push(String(url));
+    if (String(url).startsWith('https://api.github.com/')) {
+      githubAuth.push(new Headers(init?.headers).get('authorization'));
+    }
     if (String(url) === `${api}/latest`) return Response.json(stable);
     if (String(url) === `${api}?per_page=100`) return Response.json(releases);
     throw new Error(`Unexpected build request: ${url}`);
@@ -55,6 +65,8 @@ test('the built beta card downloads the newest published beta rather than a hard
   assert.equal(betaLink.match(/href="([^"]+)"/)?.[1], newestBeta.assets[0].browser_download_url);
   assert.match(html, new RegExp(`Beta Version: <span>${newestBeta.tag_name.replaceAll('.', '\\.')}</span>`));
   assert.ok(requested.includes(`${api}?per_page=100`), 'build must fetch the release list');
+  assert.ok(githubAuth.length > 0 && githubAuth.every(h => h === 'Bearer test-token'),
+    'build-time GitHub requests must send GITHUB_TOKEN so CI is not rate limited');
   const stableLink = html.match(/<a\b[^>]*data-channel="stable"[^>]*>/)?.[0];
   assert.equal(stableLink?.match(/href="([^"]+)"/)?.[1], stable.assets[0].browser_download_url);
 });
