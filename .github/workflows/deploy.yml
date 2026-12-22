@@ -64,6 +64,9 @@ jobs:
       - name: Build Astro site
         run: npm run build
         env:
+          # The build reads the release list from the GitHub API; unauthenticated
+          # calls from shared runners hit the 60-an-hour limit (HTTP 403).
+          GITHUB_TOKEN: ${{ github.token }}
           # Repository variable, not a secret: the GA4 Measurement ID ships in
           # the public HTML anyway. Settings > Secrets and variables > Actions > Variables.
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
